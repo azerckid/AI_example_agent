@@ -5,10 +5,12 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
+    "bandit>=1.8.6",
     "google-generativeai>=0.8.5",
     "ipywidgets>=8.1.7",
     "python-dotenv>=1.1.1",
     "requests>=2.32.5",
+    "safety>=3.6.2",
 ]
 
 [dependency-groups]

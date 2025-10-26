@@ -24,12 +24,27 @@ def get_weather(city="Seoul"):
     if not api_key:
         return {"error": "OpenWeather API key not found. Please set the OPENWEATHER_API_KEY environment variable."}
     
+    # 입력 검증 강화
     if not city or not isinstance(city, str):
         return {"error": "유효하지 않은 도시명입니다."}
     
+    # 도시명 길이 제한 (보안상 과도하게 긴 입력 방지)
+    if len(city) > 100:
+        return {"error": "도시명이 너무 깁니다. 100자 이하로 입력해주세요."}
+    
+    # 특수 문자 필터링 (SQL 인젝션 방지)
+    import re
+    if not re.match(r'^[a-zA-Z\s\-\.\']+$', city):
+        return {"error": "도시명에는 영문자, 공백, 하이픈, 점, 작은따옴표만 사용할 수 있습니다."}
+    
     try:
+        # API 키를 URL에 직접 노출하지 않도록 주의
         url = f"https://api.openweathermap.org/data/2.5/weather?q={city}&appid={api_key}&units=metric&lang=kr"
         response = requests.get(url, timeout=10)  # 타임아웃 추가
+        
+        # 응답에서 민감한 정보 제거 (디버깅 시)
+        if response.status_code != 200:
+            print(f"API 요청 실패: {response.status_code}")  # API 키는 로그에 노출되지 않음
 
         if response.status_code == 404:
             return {
@@ -205,6 +220,11 @@ def main():
             user_input = input("You: ").strip()
             
             if not user_input:
+                continue
+            
+            # 입력 길이 제한 (DoS 공격 방지)
+            if len(user_input) > 1000:
+                print("입력이 너무 깁니다. 1000자 이하로 입력해주세요.")
                 continue
                 
             if user_input.lower() in ["quit", "exit", "종료"]:
